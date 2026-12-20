@@ -1,0 +1,77 @@
+# Isolated rehearsal only. The regular compose.yaml stays unchanged.
+name: orderflow-stage2-lab
+services:
+  product-db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: products
+      POSTGRES_PASSWORD: products
+      POSTGRES_DB: products
+    ports:
+      - '127.0.0.1:5435:5432'
+    volumes:
+      - product_data:/var/lib/postgresql/data
+    networks: [product-net]
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U products -d products']
+      interval: 3s
+      timeout: 3s
+      retries: 20
+  order-db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: order_app
+      POSTGRES_PASSWORD: order_app
+      POSTGRES_DB: orderflow_orders
+    ports:
+      - '127.0.0.1:5436:5432'
+    volumes:
+      - order_data:/var/lib/postgresql/data
+    networks: [order-net]
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U order_app -d orderflow_orders']
+      interval: 3s
+      timeout: 3s
+      retries: 20
+  product-migrate:
+    image: orderflow-product:stage2-lab
+    build: ./product-service
+    environment:
+      PRODUCT_DATABASE_URL: postgresql+asyncpg://products:products@product-db:5432/products
+    command: ['alembic', 'upgrade', 'head']
+    depends_on:
+      product-db:
+        condition: service_healthy
+    networks: [product-net]
+  order-migrate:
+    image: orderflow-order:stage2-lab
+    build: ./backend
+    environment:
+      ORDER_DATABASE_URL: postgresql+asyncpg://order_app:order_app@order-db:5432/orderflow_orders
+    command: ['alembic', '-c', 'alembic.split.ini', 'upgrade', 'head']
+    depends_on:
+      order-db:
+        condition: service_healthy
+    networks: [order-net]
+  product-service:
+    image: orderflow-product:stage2-lab
+    build: ./product-service
+    environment:
+      DATABASE_URL: postgresql+asyncpg://products:products@product-db:5432/products
+    ports:
+      - '127.0.0.1:8003:8000'
+    depends_on:
+      product-migrate:
+        condition: service_completed_successfully
+    networks: [product-net]
+    healthcheck:
+      test: ['CMD', 'python', '-c', "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/ready', timeout=3)"]
+      interval: 5s
+      timeout: 4s
+      retries: 20
+networks:
+  product-net:
+  order-net:
+volumes:
+  product_data:
+  order_data:

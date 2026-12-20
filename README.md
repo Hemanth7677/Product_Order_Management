@@ -89,3 +89,7 @@ The database init script creates `orders_test` in a fresh volume. If absent, cre
 ## Boundaries and next stage
 
 Product and order API processes are independent but still coupled to the same schema and database. No HTTP order-to-product calls exist yet. This avoids breaking the original order/inventory transaction while we extract the API. Stage 2 will design inventory reservation/release contracts, migrate to separate databases and coordinate transactions safely, including idempotency and durable recovery. This demo has no authentication or payment processing. Do not deploy it publicly.
+
+## Stage 2 development
+
+See [STAGE2.md](STAGE2.md) for the isolated database rehearsal and Git workflow. The default Compose stack remains Stage 1 until the order transaction can be safely distributed.
