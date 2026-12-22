@@ -38,7 +38,7 @@ services:
     build: ./product-service
     environment:
       PRODUCT_DATABASE_URL: postgresql+asyncpg://products:products@product-db:5432/products
-    command: ['alembic', 'upgrade', 'head']
+    command: ['alembic', 'upgrade', '0001_products']
     depends_on:
       product-db:
         condition: service_healthy

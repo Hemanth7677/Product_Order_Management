@@ -8,7 +8,7 @@ from sqlalchemy import pool
 from sqlalchemy.ext.asyncio import create_async_engine
 
 from product_app.db.base import Base
-from product_app import models  # noqa: F401
+from product_app import models, reservation_models  # noqa: F401
 
 # Explicit target; never fall back to the Stage 1 DATABASE_URL.
 database_url = os.environ["PRODUCT_DATABASE_URL"]
