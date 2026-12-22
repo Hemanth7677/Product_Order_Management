@@ -9,7 +9,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT / 'backend'), str(ROOT / 'product-service')]
 from app.split_models import Base as OrderBase
 from product_app.db.base import Base as ProductBase
-from product_app import models as product_models  # register Product
+from product_app import models, reservation_models  # register product-owned tables
 
 
 def migration_sql(service, config, variable, database):
@@ -22,7 +22,7 @@ def migration_sql(service, config, variable, database):
 
 class DatabaseBoundaries(unittest.TestCase):
     def test_product_metadata(self):
-        self.assertEqual(set(ProductBase.metadata.tables), {'products'})
+        self.assertEqual(set(ProductBase.metadata.tables), {'products', 'reservations', 'reservation_items'})
 
     def test_order_metadata(self):
         self.assertEqual(set(OrderBase.metadata.tables), {'orders', 'order_items'})
