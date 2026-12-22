@@ -81,3 +81,25 @@ jobs:
       - name: Stop isolated CI lab
         if: always()
         run: docker compose -f compose.stage2.yaml down -v
+
+  service-communication:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install test dependencies
+        run: python -m pip install -r backend/requirements.txt
+      - name: Offline contract and schema tests
+        run: python -m unittest discover -s tests -v
+      - name: Start Stage 3 isolated lab
+        run: docker compose -f compose.stage3.yaml up -d --build --wait product-service order-service
+      - name: Live inter-service inventory tests
+        run: docker compose -f compose.stage3.yaml exec -T order-service python -m app.clients.exercise
+      - name: Lab logs on failure
+        if: failure()
+        run: docker compose -f compose.stage3.yaml logs
+      - name: Stop disposable CI lab
+        if: always()
+        run: docker compose -f compose.stage3.yaml down -v

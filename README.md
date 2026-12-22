@@ -93,3 +93,7 @@ Product and order API processes are independent but still coupled to the same sc
 ## Stage 2 development
 
 See [STAGE2.md](STAGE2.md) for the isolated database rehearsal and Git workflow. The default Compose stack remains Stage 1 until the order transaction can be safely distributed.
+
+## Stage 3 lab
+
+See [STAGE3.md](STAGE3.md) for the isolated HTTP communication lab and Git workflow. The original application remains available through `compose.yaml`.
